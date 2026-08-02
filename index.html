@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clever Studio — Astral Aurora Console</title>
+<style>
+  :root{
+    --paper:#f6f2e7; --panel:#efe9d8; --ink:#24334a; --grey:#5a6b85;
+    --red:#cf3f2b; --blue:#2f5fb3; --green:#3c6e5c; --amber:#e8a63a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:
+    repeating-linear-gradient(0deg, transparent 0 24px, rgba(127,156,201,.14) 24px 25px),
+    repeating-linear-gradient(90deg, transparent 0 24px, rgba(127,156,201,.14) 24px 25px), var(--paper);
+    color:var(--ink); font-family:'Courier New',Courier,monospace; min-height:100vh; padding:26px 14px; display:flex; justify-content:center;}
+  .sheet{width:100%; max-width:1150px}
+  h1{font-size:30px; letter-spacing:.06em}
+  .sub{color:var(--grey); letter-spacing:.18em; font-size:12px; margin-top:4px}
+  .hand{font-family:'Segoe Script','Bradley Hand',cursive; color:var(--blue); font-size:15px; margin-top:8px}
+  .stamp{display:inline-block; border:2.2px solid var(--red); color:var(--red); padding:6px 14px; letter-spacing:.2em; font-size:12px; transform:rotate(2.5deg); margin-left:14px; user-select:none}
+  .top{display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:10px}
+  svg{width:100%; height:auto; display:block; margin:16px 0 4px}
+  .deskrow{display:flex; flex-wrap:wrap; gap:16px; margin-top:10px}
+  .unit{background:var(--panel); border:3px solid var(--ink); border-radius:10px; padding:14px 16px; min-width:300px; flex:1}
+  .unit h3{font-size:12px; letter-spacing:.14em; text-align:center}
+  .unit .mini{font-size:9px; letter-spacing:.24em; color:var(--grey); text-align:center; margin:2px 0 10px}
+  .btns{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+  button{font:inherit; font-size:11px; letter-spacing:.12em; background:var(--paper); color:var(--ink); border:2px solid var(--ink); border-radius:4px; padding:7px 12px; cursor:pointer; transition:.12s}
+  button:hover{transform:translateY(-1px)}
+  button.on{background:var(--red); border-color:var(--red); color:#fff}
+  .row{display:flex; align-items:center; gap:10px; justify-content:center; margin-top:12px; font-size:10px; letter-spacing:.18em}
+  input[type=range]{width:150px; accent-color:#cf3f2b}
+  input[type=color]{width:34px; height:26px; border:2px solid var(--ink); border-radius:4px; background:none; padding:0; cursor:pointer}
+  .note{font-family:'Segoe Script','Bradley Hand',cursive; color:var(--blue); font-size:13px; text-align:center; margin-top:8px}
+  .footer{border-top:1.6px dashed rgba(36,51,74,.5); margin-top:18px; padding-top:10px; text-align:center; font-size:10px; letter-spacing:.22em; color:var(--grey)}
+  .tip{position:fixed; pointer-events:none; background:#fff; border:1.6px solid var(--ink); font-size:11px; padding:6px 9px; display:none; z-index:9; max-width:230px}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <div>
+      <h1>THE CLEVER STUDIO</h1>
+      <div class="sub">ELECTRONICS, WRITTEN · SOLDERED · TAPED TOGETHER</div>
+      <div class="hand">got something improbable to build? — drive the stage yourself ↓</div>
+    </div>
+    <div>
+      <span class="stamp">16+ PROJECTS · 600+ DEVICES</span>
+    </div>
+  </div>
+
+  <svg id="stage" viewBox="0 0 1100 300">
+    <!-- truss -->
+    <g stroke="#24334a" stroke-width="2.6" fill="none">
+      <line x1="60" y1="30" x2="1040" y2="30"/><line x1="60" y1="44" x2="1040" y2="44"/>
+      <g id="trussDiag"></g>
+      <line x1="76" y1="30" x2="76" y2="210" stroke-width="3.4"/>
+      <line x1="1024" y1="30" x2="1024" y2="210" stroke-width="3.4"/>
+    </g>
+    <!-- backdrop -->
+    <rect x="86" y="46" width="928" height="160" fill="#22374e"/>
+    <rect id="wash" x="86" y="46" width="928" height="160" fill="#cf3f2b" opacity="0"/>
+    <!-- moving heads -->
+    <g transform="translate(240,48)"><rect x="-9" y="-4" width="18" height="15" rx="3" fill="#24334a"/><g id="mh1"><path d="M0 11 L-34 160 L34 160 Z" fill="#e8a63a" opacity=".45"/></g></g>
+    <g transform="translate(550,48)"><rect x="-9" y="-4" width="18" height="15" rx="3" fill="#24334a"/><g id="mh2"><path d="M0 11 L-34 160 L34 160 Z" fill="#f2f5fa" opacity=".28"/></g></g>
+    <g transform="translate(860,48)"><rect x="-9" y="-4" width="18" height="15" rx="3" fill="#24334a"/><g id="mh3"><path d="M0 11 L-34 160 L34 160 Z" fill="#5bb8c4" opacity=".45"/></g></g>
+    <!-- LED strip -->
+    <rect x="80" y="196" width="940" height="16" rx="8" fill="#f6f2e7" stroke="#24334a" stroke-width="2.4"/>
+    <g id="strip"></g>
+    <!-- deck -->
+    <rect x="60" y="212" width="980" height="14" fill="#d9c9a8" stroke="#24334a" stroke-width="3"/>
+    <g stroke="#24334a" stroke-width="2.6">
+      <path d="M76 226 L60 274 M1024 226 L1040 274 M300 226 L296 274 M550 226 L550 274 M800 226 L804 274"/>
+    </g>
+    <!-- dimension -->
+    <g stroke="#5a6b85" stroke-width="1.4" opacity=".85">
+      <line x1="60" y1="286" x2="1040" y2="286"/>
+      <path d="M60 282 v8 M1040 282 v8"/>
+    </g>
+    <text x="550" y="299" text-anchor="middle" font-size="11" fill="#5a6b85" letter-spacing="3">70 FEET OF STAGE LIGHT · PATTERNS HANDED LIVE OVER DMX</text>
+  </svg>
+
+  <div class="deskrow">
+    <div class="unit" style="max-width:430px">
+      <h3>ASTRAL AURORA</h3>
+      <div class="mini">UNIVERSAL IoT LED BRAIN · DESK UNIT</div>
+      <div class="btns" id="patterns">
+        <button data-p="chase" class="on">CHASE</button>
+        <button data-p="aurora">AURORA SWEEP</button>
+        <button data-p="sunrise">GOA SUNRISE</button>
+        <button data-p="sparkle">PROP SPARKLE</button>
+        <button data-p="off">BLACKOUT</button>
+      </div>
+      <div class="row">
+        SPEED <input type="range" id="spd" min="0.2" max="3" step="0.1" value="1">
+        TINT <input type="color" id="tint" value="#cf3f2b">
+      </div>
+      <div class="note" id="patNote">pattern 01 — the classic. if the light chases, ship it.</div>
+    </div>
+    <div class="unit">
+      <h3>FIELD NOTES</h3>
+      <div class="mini">WHY THIS EXISTS</div>
+      <div style="font-size:12px; line-height:1.9">
+        A compact IoT controller happy to drive <b>kilometres</b> of addressable LEDs.
+        It lit a 70-foot stage at a Goa music festival — patterns handed live to the
+        visual artist over <b>DMX-512</b> — and has glowed inside several Bollywood
+        movie props. Same brain, many bodies: machines that move, control rooms,
+        apparatus. <span style="color:var(--grey)">Hover the rig; click a light.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">THECLEVER.STUDIO — IoT · LIGHTING · MACHINES THAT MOVE · CONTROL ROOMS &amp; APPARATUS</div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+  const N=42, strip=document.getElementById('strip'), leds=[];
+  const baseHues=[0,28,52,95,160,190,220,262,300,330];
+  // truss diagonals
+  let d=''; for(let x=70;x<1030;x+=40) d+=`M${x} 30 l20 14 `;
+  document.getElementById('trussDiag').innerHTML=`<path d="${d}"/>`;
+  // build LEDs
+  for(let i=0;i<N;i++){
+    const cx=92+i*(916/(N-1));
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',cx); c.setAttribute('cy',204); c.setAttribute('r',4.6);
+    c.setAttribute('fill',`hsl(${baseHues[i%10]},70%,55%)`);
+    c.style.cursor='pointer';
+    c.addEventListener('click',()=>{ burst=i; burstT=performance.now(); });
+    strip.appendChild(c); leds.push(c);
+  }
+  const tip=document.getElementById('tip');
+  const tips=[[document.querySelector('#mh1').parentNode,'Moving head — sweeps on a 6s sine. The visual artist gets these live.'],
+              [document.querySelector('#mh2').parentNode,'Centre wash — follows the tint picker.'],
+              [document.querySelector('#mh3').parentNode,'Moving head — mirrored sweep, for symmetry nerds.'],
+              [strip,'42 of ~14,000 addressable pixels this brain can push. Click one.']];
+  tips.forEach(([el,t])=>{
+    el.addEventListener('mousemove',e=>{tip.style.display='block';tip.textContent=t;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';});
+    el.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+
+  let pattern='chase', burst=-1, burstT=0;
+  const notes={
+    chase:'pattern 01 — the classic. if the light chases, ship it.',
+    aurora:'pattern 02 — slow curtains of colour, borrowed from the sky.',
+    sunrise:'pattern 03 — the one that opened the Goa set at 6 a.m.',
+    sparkle:'pattern 04 — as seen inside a movie prop near you.',
+    off:'blackout. (the stage manager’s favourite button.)'
+  };
+  document.getElementById('patterns').addEventListener('click',e=>{
+    if(e.target.tagName!=='BUTTON')return;
+    pattern=e.target.dataset.p;
+    document.querySelectorAll('#patterns button').forEach(b=>b.classList.toggle('on',b===e.target));
+    document.getElementById('patNote').textContent=notes[pattern];
+  });
+
+  function hexToHue(hex){
+    const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0;
+    if(mx!==mn){const dd=mx-mn; h= mx===r? ((g-b)/dd)%6 : mx===g? (b-r)/dd+2 : (r-g)/dd+4; h*=60; if(h<0)h+=360;}
+    return h;
+  }
+
+  const wash=document.getElementById('wash'), mh1=document.getElementById('mh1'), mh2=document.getElementById('mh2'), mh3=document.getElementById('mh3');
+  function frame(ts){
+    const spd=parseFloat(document.getElementById('spd').value);
+    const t=ts/1000*spd, tint=document.getElementById('tint').value, th=hexToHue(tint);
+    // moving heads
+    mh1.setAttribute('transform',`rotate(${Math.sin(t*1.05)*26})`);
+    mh2.setAttribute('transform',`rotate(${Math.sin(t*0.8+2)*18})`);
+    mh3.setAttribute('transform',`rotate(${-Math.sin(t*1.05)*26})`);
+    mh2.querySelector('path').setAttribute('fill',tint);
+    // wash
+    if(pattern==='off'){ wash.setAttribute('opacity',0); }
+    else { wash.setAttribute('fill',tint); wash.setAttribute('opacity',.10+.06*Math.sin(t*.9)); }
+    // strip
+    for(let i=0;i<N;i++){
+      let o=.14, h=baseHues[i%10], l=55;
+      if(pattern==='chase'){ const ph=(t*6-i*0.55)%N; o = (ph>=0&&ph<3)? 1 : .14; }
+      else if(pattern==='aurora'){ o=.3+.7*(0.5+0.5*Math.sin(t*1.4+i*0.32)); h=(160+50*Math.sin(t*.5+i*.18)+th)%360; }
+      else if(pattern==='sunrise'){ const k=i/N; o=.25+.75*Math.max(0,Math.sin(t*.7)); h=(20+40*k)%360; l=50+18*Math.sin(t*.7); }
+      else if(pattern==='sparkle'){ o = (Math.sin(i*127.1+Math.floor(t*8)*311.7)*0.5+0.5)>0.82? 1:.12; }
+      else if(pattern==='off'){ o=.06; }
+      if(burst>=0){
+        const dt=(ts-burstT)/1000, dist=Math.abs(i-burst);
+        if(dt<1.2 && dist<dt*18){ o=Math.max(o, 1-dt); h=th; }
+      }
+      leds[i].setAttribute('fill',`hsl(${h},72%,${l}%)`);
+      leds[i].setAttribute('opacity',o);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
